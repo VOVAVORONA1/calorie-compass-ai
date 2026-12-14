@@ -28,3 +28,7 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Project rules
+- Diary entries and goals are stored in browser localStorage (src/lib/store.ts), keyed by Kyiv date — no backend/accounts yet.
+- AI calls go through src/lib/ai.server.ts (streamResponse + strict json_schema) behind server functions in src/lib/ai.functions.ts.
