@@ -31,4 +31,7 @@ use the editor.
 
 ## Project rules
 - Diary entries and goals are stored in browser localStorage (src/lib/store.ts), keyed by Kyiv date — no backend/accounts yet.
+- Validate stored goals and entries, write storage before updating UI, and synchronize all consumers; failed writes must never appear successful.
+- Append entries with functional updates to the day captured at submission, and undo toast actions by their own batch, to avoid losing concurrent edits.
+- Keep manual portion input in ManualFoodDialog; reuse foodSchema so manual and AI portions follow the same validation.
 - AI calls go through src/lib/ai.server.ts (streamResponse + strict json_schema) behind server functions in src/lib/ai.functions.ts.
