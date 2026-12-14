@@ -3,7 +3,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { useMutation } from "@tanstack/react-query";
 import { z } from "zod";
-import { CalendarDays, Camera, ChefHat, Loader2, Send, Trash2, X, Sparkles } from "lucide-react";
+import { CalendarDays, Camera, ChefHat, Loader2, Send, Trash2, X, Sparkles, Undo2 } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
@@ -12,7 +12,7 @@ import { Calendar } from "@/components/ui/calendar";
 import { Gauge } from "@/components/Gauge";
 import { SettingsDialog } from "@/components/SettingsDialog";
 import { analyzeFood } from "@/lib/ai.functions";
-import { totals, useDay, useGoals, useToday, type Entry } from "@/lib/store";
+import { removeLastBatch, totals, useDay, useGoals, useToday, type Entry } from "@/lib/store";
 
 export const Route = createFileRoute("/")({
   validateSearch: z.object({ day: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional().catch(undefined) }),
@@ -72,14 +72,27 @@ function Index() {
   const [image, setImage] = useState<string | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
   const analyze = useServerFn(analyzeFood);
+  const entriesRef = useRef(entries);
+  entriesRef.current = entries;
+
+  const undoLast = () => {
+    const list = entriesRef.current;
+    if (!list.length) return;
+    setEntries(removeLastBatch(list));
+    toast.success("Последнее добавление убрано");
+  };
+
   const m = useMutation({
     mutationFn: analyze,
     onSuccess: (r) => {
       if (!r.items.length) { toast.error("Не удалось распознать еду"); return; }
       const time = new Date().toLocaleTimeString("ru-RU", { hour: "2-digit", minute: "2-digit", timeZone: "Europe/Kyiv" });
-      setEntries([...entries, ...r.items.map((i): Entry => ({ ...i, id: crypto.randomUUID(), time }))]);
+      const batch = crypto.randomUUID();
+      setEntries([...entries, ...r.items.map((i): Entry => ({ ...i, id: crypto.randomUUID(), time, batch }))]);
       setText(""); setImage(null);
-      toast.success(`Добавлено: ${r.items.map((i) => i.name).join(", ")}`);
+      toast.success(`Добавлено: ${r.items.map((i) => i.name).join(", ")}`, {
+        action: { label: "Отменить", onClick: undoLast },
+      });
     },
     onError: (e) => toast.error(e instanceof Error ? e.message : "Ошибка"),
   });
@@ -149,7 +162,14 @@ function Index() {
       </section>
 
       <section className="mt-6">
-        <h2 className="mb-2 font-semibold">Приёмы пищи</h2>
+        <div className="mb-2 flex items-center justify-between gap-2">
+          <h2 className="font-semibold">Приёмы пищи</h2>
+          {entries.length > 0 && (
+            <Button variant="ghost" size="sm" className="rounded-full gap-1.5" onClick={undoLast}>
+              <Undo2 className="size-4" /> Отменить последнее
+            </Button>
+          )}
+        </div>
         {entries.length === 0 ? (
           <p className="rounded-2xl border border-dashed p-6 text-center text-sm text-muted-foreground">За этот день пока ничего нет</p>
         ) : (

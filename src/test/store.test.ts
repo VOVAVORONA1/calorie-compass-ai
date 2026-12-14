@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { kyivDateKey, gaugeColor } from "../lib/store";
+import { kyivDateKey, gaugeColor, removeLastBatch } from "../lib/store";
 
 describe("kyiv day", () => {
   it("switches at 00:00 Kyiv (winter UTC+2)", () => {
@@ -13,5 +13,23 @@ describe("gauge colors", () => {
     expect(gaugeColor(500, 2000)).toBe("start");
     expect(gaugeColor(1200, 2000)).toBe("high");
     expect(gaugeColor(2100, 2000)).toBe("over");
+  });
+});
+
+describe("removeLastBatch", () => {
+  type Row = { id: string; batch?: string };
+  const e = (id: string, batch?: string): Row => (batch === undefined ? { id } : { id, batch });
+
+  it("убирает все записи последней партии", () => {
+    const list = [e("1", "a"), e("2", "b"), e("3", "b")];
+    expect(removeLastBatch(list).map((x) => x.id)).toEqual(["1"]);
+  });
+
+  it("убирает одну запись, если партии нет", () => {
+    expect(removeLastBatch([e("1"), e("2")]).map((x) => x.id)).toEqual(["1"]);
+  });
+
+  it("пустой список остаётся пустым", () => {
+    expect(removeLastBatch([])).toEqual([]);
   });
 });

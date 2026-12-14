@@ -2,7 +2,7 @@ import { useEffect, useState, useCallback } from "react";
 import type { FoodItem } from "./ai.functions";
 
 export type Goals = { kcal: number; protein: number; fat: number; carbs: number };
-export type Entry = FoodItem & { id: string; time: string };
+export type Entry = FoodItem & { id: string; time: string; batch?: string };
 
 export const DEFAULT_GOALS: Goals = { kcal: 2000, protein: 120, fat: 65, carbs: 230 };
 
@@ -68,4 +68,11 @@ export function totals(list: { kcal: number; protein: number; fat: number; carbs
     (a, e) => ({ kcal: a.kcal + e.kcal, protein: a.protein + e.protein, fat: a.fat + e.fat, carbs: a.carbs + e.carbs }),
     { kcal: 0, protein: 0, fat: 0, carbs: 0 },
   );
+}
+
+/** Убирает последнее добавление: все записи, добавленные одним разом (одна партия). */
+export function removeLastBatch<T extends { id: string; batch?: string }>(list: T[]): T[] {
+  const last = list[list.length - 1];
+  if (!last) return list;
+  return last.batch ? list.filter((e) => e.batch !== last.batch) : list.slice(0, -1);
 }
