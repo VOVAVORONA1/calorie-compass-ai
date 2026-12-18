@@ -12,6 +12,7 @@ import { Calendar } from "@/components/ui/calendar";
 import { Gauge } from "@/components/Gauge";
 import { SettingsDialog } from "@/components/SettingsDialog";
 import { ManualFoodDialog } from "@/components/ManualFoodDialog";
+import { MealIdeas } from "@/components/MealIdeas";
 import { analyzeFood } from "@/lib/ai.functions";
 import type { FoodItem } from "@/lib/ai.functions";
 import { foodSchema, removeLastBatch, totals, useDay, useGoals, useToday, validDay, type Entry } from "@/lib/store";
@@ -148,7 +149,7 @@ function Index() {
       </section>
 
       <Button asChild size="lg" className="mt-4 w-full rounded-2xl">
-        <Link to="/ideas" search={day && day !== today ? { day } : {}}><ChefHat /> Варианты приёмов пищи</Link>
+        <Link to="/" search={day && day !== today ? { day } : {}} hash="meal-ideas"><ChefHat /> Варианты приёмов пищи</Link>
       </Button>
 
       <section className="mt-6 rounded-3xl border bg-card p-4">
@@ -212,6 +213,8 @@ function Index() {
           </ul>
         )}
       </section>
+
+      <MealIdeas key={day} day={day} today={today} />
     </main>
   );
 }
