@@ -16,6 +16,7 @@ import { MealIdeas } from "@/components/MealIdeas";
 import { analyzeFood } from "@/lib/ai.functions";
 import type { FoodItem } from "@/lib/ai.functions";
 import { foodSchema, removeLastBatch, totals, useDay, useGoals, useToday, validDay, type Entry } from "@/lib/store";
+import { calendarRange } from "@/lib/calendar-range";
 
 export const Route = createFileRoute("/")({
   validateSearch: z.object({ day: z.string().optional().catch(undefined) }),
@@ -122,7 +123,9 @@ function Index() {
           </PopoverTrigger>
           <PopoverContent align="start" className="w-auto p-0">
             <Calendar
+              {...(today ? calendarRange(today, day) : {})}
               mode="single"
+              showOutsideDays={false}
               selected={day ? new Date(day + "T12:00:00") : undefined}
               onSelect={(d) => {
                 if (!d) return;
