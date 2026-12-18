@@ -17,7 +17,6 @@ export function Gauge({ value, goal }: { value: number; goal: number }) {
     return `M ${x1} ${y1} A ${r} ${r} 0 ${to - from > 180 ? 1 : 0} 1 ${x2} ${y2}`;
   };
   const end = start + sweep * ratio;
-  const goalDeg = start + sweep / 1.25;
   const needle = pt(end);
   const ticks = Array.from({ length: 25 }, (_, i) => start + (sweep / 24) * i);
   return (
@@ -32,7 +31,6 @@ export function Gauge({ value, goal }: { value: number; goal: number }) {
           const r1 = i % 4 === 0 ? 86 : 91;
           return <line key={i} x1={cx + r1 * Math.cos(a)} y1={cy + r1 * Math.sin(a)} x2={cx + 96 * Math.cos(a)} y2={cy + 96 * Math.sin(a)} stroke="var(--muted-foreground)" strokeOpacity=".5" strokeWidth="1.5" />;
         })}
-        <circle cx={pt(goalDeg)[0]} cy={pt(goalDeg)[1]} r="5" fill="var(--primary)" />
         <line x1={cx} y1={cy} x2={cx + (needle[0] - cx) * 0.42} y2={cy + (needle[1] - cy) * 0.42} stroke={color} strokeWidth="3" strokeLinecap="round" style={{ transition: "all .6s" }} />
         <circle cx={cx} cy={cy} r="7" fill={color} />
       </svg>

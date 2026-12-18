@@ -1,9 +1,9 @@
 import { useRef, useState } from "react";
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { useMutation } from "@tanstack/react-query";
 import { z } from "zod";
-import { CalendarDays, Camera, ChefHat, Loader2, Send, Trash2, X, Sparkles, Undo2 } from "lucide-react";
+import { CalendarDays, Camera, Loader2, Send, Trash2, X, Sparkles, Undo2 } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
@@ -147,10 +147,6 @@ function Index() {
           <Macro label="Углеводы" value={t.carbs} goal={goals.carbs} color="var(--chart-2)" />
         </div>
       </section>
-
-      <Button asChild size="lg" className="mt-4 w-full rounded-2xl">
-        <Link to="/" search={day && day !== today ? { day } : {}} hash="meal-ideas"><ChefHat /> Варианты приёмов пищи</Link>
-      </Button>
 
       <section className="mt-6 rounded-3xl border bg-card p-4">
         <h2 className="font-semibold flex items-center gap-2"><Sparkles className="size-4 text-primary" />ИИ-ассистент</h2>
